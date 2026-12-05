@@ -75,7 +75,7 @@ const practiceOpts = (): [number, LadderId, BotLevel | 'mix'] => {
 };
 
 async function boot() {
-  const orient = () => document.body.classList.toggle('portrait', matchMedia('(orientation: portrait)').matches);
+  const orient = () => { document.body.classList.toggle('portrait', matchMedia('(orientation: portrait)').matches); applyDisplay(); };
   addEventListener('resize', orient);
   orient();
   applyDisplay();

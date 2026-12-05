@@ -11,7 +11,13 @@ export const app = {
   offline: false,
 };
 
-export const layout = () => (app.settings.game.layout === 'auto' ? DEV.kind : app.settings.game.layout);
+/** The layout to use. "auto" picks the phone layout for any small screen (a phone, a narrow window, a small launcher frame). */
+export const layout = () => {
+  const l = app.settings.game.layout;
+  if (l !== 'auto') return l;
+  if (DEV.kind === 'phone' || innerWidth < 900 || innerHeight < 500) return 'phone';
+  return DEV.kind;
+};
 
 let saveT = 0;
 let pending: { shared?: Partial<SharedSettings>; game?: Partial<GameSettings> } = {};
