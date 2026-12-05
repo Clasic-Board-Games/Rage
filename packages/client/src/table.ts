@@ -114,7 +114,7 @@ function render() {
   $('#empty').hidden = true;
   $('#specBar').hidden = !T.spectator;
   $('#specTitle').textContent = `Watching ${T.settings.name}`;
-  $('#avBox').hidden = !!T.spectator;
+  $('#avBox').hidden = !!T.spectator || !!T.practice;
   $('#rematchBtn').hidden = !(T.status === 'over' && T.seats[T.you ?? -1]?.host);
   const lad = T.ladder ? T.ladder[0].toUpperCase() + T.ladder.slice(1) : null;
   $('#rulePill').hidden = false;
