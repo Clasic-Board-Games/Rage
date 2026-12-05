@@ -1,0 +1,18 @@
+{
+  "name": "tantrum",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Tantrum: a 3D online hotel-merger board game for family play",
+  "workspaces": ["packages/rules", "packages/server", "packages/launcher-mock", "packages/client"],
+  "scripts": {
+    "build": "npm run build -w @tantrum/rules && npm run build -w @tantrum/server && npm run build -w @tantrum/launcher-mock && npm run build -w @tantrum/client",
+    "test": "npm test -w @tantrum/rules && npm test -w @tantrum/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run build -w @tantrum/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @tantrum/launcher-mock\" \"npm run dev -w @tantrum/server\" \"npm run dev -w @tantrum/client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": { "node": ">=20" }
+}
