@@ -17,5 +17,5 @@ export const KIND_LABEL: Record<Kind, string> = { phone: 'Phone', tablet: 'Table
 /** Which mic, speaker and camera this device uses (kept per device, never sent anywhere). */
 export const local = {
   get(): { mic?: string; spk?: string; cam?: string } { try { return JSON.parse(localStorage.getItem('ss-device') || '{}'); } catch { return {}; } },
-  set(v: { mic?: string; spk?: string; cam?: string }) { localStorage.setItem('ss-device', JSON.stringify({ ...local.get(), ...v })); },
+  set(v: { mic?: string; spk?: string; cam?: string }) { try { localStorage.setItem('ss-device', JSON.stringify({ ...local.get(), ...v })); } catch { /* no storage */ } },
 };

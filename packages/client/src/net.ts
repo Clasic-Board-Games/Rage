@@ -18,8 +18,9 @@ export interface ChatLine { at: number; id: string; name: string; text: string; 
 export interface RoomListing { roomId: string; name: string; clients: number; maxClients: number; metadata: any }
 
 const RKEY = 'ss-reconnect';
-export const remember = (room: Room) => sessionStorage.setItem(RKEY, room.reconnectionToken);
-export const forget = () => sessionStorage.removeItem(RKEY);
+// Storage can be unavailable (private mode, sandboxed frames): reconnecting is a nicety, so never let it throw.
+export const remember = (room: Room) => { try { sessionStorage.setItem(RKEY, room.reconnectionToken); } catch { /* no storage */ } };
+export const forget = () => { try { sessionStorage.removeItem(RKEY); } catch { /* no storage */ } };
 
 export const net = {
   joinLobby: () => authed().joinOrCreate('lobby'),
