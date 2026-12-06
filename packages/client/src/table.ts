@@ -166,6 +166,18 @@ function seatBox(v: GameView, i: number, cols: string[]) {
     ${i !== v.you && !p.bot && !T!.practice ? `<button class="pm" data-pm="${i}" aria-label="Options for ${esc(p.name)}">⋯</button>` : ''}</div>`;
 }
 
+/** A compact player chip for the phone strip. */
+function chip(v: GameView, i: number, cols: string[]) {
+  const p = v.seats[i], si = T!.seats[i];
+  const active = v.actor === i && T!.status === 'playing';
+  const menu = i !== v.you && !p.bot && !T!.practice;
+  const bid = p.bid === null ? (v.phase.k === 'bid' ? '<span class="bid wait">bidding…</span>' : '<span class="bid">no bid</span>') : `<span class="bid ${p.tricks === p.bid ? 'hit' : p.tricks > p.bid ? 'over' : ''}"><b>${p.tricks}</b>/<b>${p.bid}</b></span>`;
+  const away = si && !si.bot && (!si.connected || si.autopilot) ? ' · away' : '';
+  return `<${menu ? 'button' : 'div'} class="chipS ${active ? 'on' : ''} ${i === v.you ? 'me' : ''}" style="--pc:${cols[i]}" ${menu ? `data-pm="${i}" aria-label="Options for ${esc(p.name)}"` : ''}>
+    <span class="av"><canvas width="88" height="88" data-av="${i}"></canvas>${v.dealer === i ? '<span class="dealer" title="Dealer">D</span>' : ''}</span>
+    <span class="who"><b>${esc(nm(v, i))}${away}</b><span><span class="sc">${p.score}</span> ${bid}</span></span>${i === v.you || !p.handCount ? '' : `<span class="cnt" title="${p.handCount} cards left">${p.handCount}</span>`}</${menu ? 'button' : 'div'}>`;
+}
+
 function renderFelt(v: GameView) {
   const cols = colors(), n = v.seats.length, me = v.you;
   // Opponents around the table
@@ -175,6 +187,10 @@ function renderFelt(v: GameView) {
     return `<div class="spot" style="left:${50 + Math.cos(a) * 41}%;top:${46 + Math.sin(a) * 40}%">${seatBox(v, i, cols)}</div>`;
   }).join('');
   $('#meSeat').innerHTML = me === null ? '' : seatBox(v, me, cols);
+  // Phones: every player in one strip along the top, you first, then in play order
+  const order = Array.from({ length: n }, (_, k) => ((me ?? 0) + k) % n);
+  $('#strip').innerHTML = order.map(i => chip(v, i, cols)).join('');
+  $('#strip').style.setProperty('--cols', String(n === 4 || n === 2 ? 2 : 3));
   $$<HTMLCanvasElement>('canvas[data-av]').forEach(c => {
     const i = +c.dataset.av!, x = c.getContext('2d')!;
     x.clearRect(0, 0, 88, 88);
@@ -194,7 +210,7 @@ function renderFelt(v: GameView) {
   }
   $('#trick').innerHTML = plays.map(p => {
     const a = seatAngle(v, p.seat);
-    return `<div class="tc ${p.seat === winner ? 'win' : ''}" style="left:${50 + Math.cos(a) * 21}%;top:${50 + Math.sin(a) * 24}%;--r:${(a * 57.3 - 90) % 360 / 12}deg">${cardHTML(p.card, { as: p.as })}</div>`;
+    return `<div class="tc ${p.seat === winner ? 'win' : ''}" style="left:${50 + Math.cos(a) * 21}%;top:${50 + Math.sin(a) * 24}%;--r:${(a * 57.3 - 90) % 360 / 12}deg;--pc:${cols[p.seat]}">${cardHTML(p.card, { as: p.as })}<span class="tn">${esc(p.seat === me ? 'You' : v.seats[p.seat].name)}</span></div>`;
   }).join('');
   const lead = v.led !== null && !done ? `${SUITS[v.led].name} led` : '';
   $('#trickNote').innerHTML = done && winner !== null
@@ -217,7 +233,20 @@ function renderHand(v: GameView) {
   const can = myTurn() && v.phase.k === 'play';
   const n = v.hand.length;
   const spread = Math.min(8, 40 / Math.max(1, n));
-  $('#hand').style.setProperty('--n', String(n));
+  const hand = $('#hand');
+  hand.style.setProperty('--n', String(n));
+  // Phones: cards sit side by side with no overlap, so every card is a full-size tap target.
+  // In portrait a big hand splits into two rows; in landscape it stays one row.
+  if (document.body.classList.contains('lay-phone')) {
+    const W = Math.min(innerWidth, hand.parentElement?.clientWidth || innerWidth) - 20, gap = 6;
+    const fits = (k: number) => (W - (k - 1) * gap) / k;
+    const portrait = innerHeight > innerWidth;
+    const per = Math.max(1, portrait && fits(n) < 52 ? Math.ceil(n / 2) : n);
+    const cap = portrait ? (innerWidth >= 600 ? 96 : 66) : innerHeight >= 600 ? 84 : 62;
+    const w = Math.max(34, Math.min(cap, Math.floor(fits(per))));
+    hand.style.setProperty('--cw', `${w}px`);
+    hand.style.setProperty('--per', String(per));
+  }
   $('#hand').innerHTML = T!.spectator ? '<p class="note">Spectators don\'t see anyone\'s cards.</p>' : v.hand.map((c, k) => {
     const ok = can && v.legal.includes(c);
     const rot = (k - (n - 1) / 2) * spread * 0.6;
@@ -343,6 +372,8 @@ export function initTable() {
   $('#panelBtn').addEventListener('click', () => document.body.classList.add('panel'));
   $('#panelClose').addEventListener('click', () => document.body.classList.remove('panel'));
   $('#felt').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pm]'); if (b) void playerMenu(+b.dataset.pm!); });
+  let rz = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { const v = V(); if (v) renderHand(v); }); });
   $('#gsay').addEventListener('submit', e => { e.preventDefault(); const i = $<HTMLInputElement>('#gmsg'); if (i.value.trim()) room?.send('chat', { text: i.value }); i.value = ''; });
   $('#gemo').addEventListener('click', e => { const b = e.target as HTMLElement; if (b.tagName === 'BUTTON') room?.send('chat', { text: b.textContent }); });
   document.querySelector('.tabs')!.addEventListener('click', e => {

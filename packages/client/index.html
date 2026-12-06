@@ -24,8 +24,9 @@
 <section id="play" class="view">
   <div id="stage">
     <div id="banner"><span class="pill" id="turnPill">Not at a table</span><span class="pill" id="roundPill" hidden></span><span class="pill" id="timerPill" hidden></span><span class="pill" id="rulePill" hidden></span></div>
-    <button id="panelBtn">Scores and chat</button>
+    <button id="panelBtn" aria-label="Scores and chat"><span class="lg">Scores and chat</span><span class="sm">Scores</span></button>
     <div id="felt">
+      <div id="strip" aria-label="Players"></div>
       <div id="opps"></div>
       <div id="center"><div id="trick" aria-live="polite"></div><div id="trickNote"></div></div>
       <div id="trumpBox"></div>

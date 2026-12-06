@@ -44,10 +44,10 @@ input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-colo
 .swatch{width:40px;height:40px;border-radius:50%;padding:0;min-height:0;border:3px solid transparent}.swatch.on{border-color:var(--ink)}
 #confirmBar.on{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;gap:8px;align-items:center;box-shadow:0 8px 24px #0004;white-space:nowrap}
 #bigVid.on{display:grid;position:absolute;inset:0;place-items:center;background:#0009;z-index:6}#bigVid canvas{width:min(80%,520px);border-radius:16px}
-body.lay-phone header{padding:4px 10px;gap:4px 10px}body.lay-phone .logo{font-size:20px}body.lay-phone .logo svg{width:22px;height:22px}
+body.lay-phone header{height:calc(48px + env(safe-area-inset-top));padding:4px 10px;gap:4px 10px}body.lay-phone .logo{font-size:20px}body.lay-phone .logo svg{width:22px;height:22px}
 body.lay-phone nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}body.lay-phone nav a{padding:8px 10px;font-size:14px;flex:none}
 body.lay-phone #play.on{grid-template-columns:1fr;min-height:0}
-body.lay-phone #stage{height:calc(100dvh - 48px);min-height:260px}
+body.lay-phone #stage{height:calc(100dvh - 48px - env(safe-area-inset-top));min-height:260px}
 body.lay-phone aside{position:fixed;top:0;right:0;bottom:0;width:min(380px,88vw);z-index:8;transform:translateX(105%);transition:transform .25s;max-height:none;box-shadow:-10px 0 30px #0004;border:0}
 body.lay-phone.panel aside{transform:none}
 body.lay-phone .phoneOnly{display:block}
@@ -181,7 +181,7 @@ tr.me td{font-weight:600}tr.cur td:first-child::before{content:"▸ ";color:var(
 .hc{all:unset;cursor:pointer;margin-left:calc(-1 * clamp(18px, 6vw - var(--n) * 2px, 46px));transform:translateY(var(--lift)) rotate(var(--rot));transform-origin:50% 120%;transition:transform .15s,filter .15s}
 .hc:first-child{margin-left:0}
 .hc:focus-visible .pc{outline:3px solid #fff;outline-offset:2px}
-.hc.ok:hover,.hc.ok:focus-visible{transform:translateY(calc(var(--lift) - 22px)) rotate(var(--rot));z-index:2}
+.hc.ok:focus-visible{transform:translateY(calc(var(--lift) - 22px)) rotate(var(--rot));z-index:2}
 .hc.ok .pc{box-shadow:0 0 0 3px var(--amber),0 10px 20px #000a}
 .hc.no{filter:brightness(.45) saturate(.6);cursor:not-allowed}
 /* cards */
@@ -218,12 +218,107 @@ tr.me td{font-weight:600}tr.cur td:first-child::before{content:"▸ ";color:var(
 .sheet td,.sheet th{padding:5px 6px}.sheet td b{margin-left:4px}
 .scroll{overflow:auto}
 body.mockup nav a[data-v=lobby],body.mockup nav a[data-v=setup],body.mockup nav a[data-v=ranks]{display:none}
-body.lay-phone #stage{height:calc(100dvh - 48px)}
-body.lay-phone .seat{min-width:0;padding:4px 8px 4px 4px;gap:6px}.lay-phone .seat canvas{width:30px;height:30px}
-body.lay-phone .who{font-size:11px}body.lay-phone .who b{font-size:12px}body.lay-phone .who .sc{font-size:15px}
-body.lay-phone .backs{display:none}
-body.lay-phone .pc{--w:60px}body.lay-phone .pc.sm{--w:44px}
-body.lay-phone #hand{min-height:96px;padding-top:12px}
-body.lay-phone #trumpBox{top:4px;left:8px;padding:6px}body.lay-phone #felt{top:40px}
-body.lay-phone #bidBar{padding:6px 10px}.lay-phone .bids button{width:40px;min-height:40px}
 @media (max-width:900px){#play.on{grid-template-columns:1fr}aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
+@media (hover:hover){.hc.ok:hover{transform:translateY(calc(var(--lift) - 22px)) rotate(var(--rot));z-index:2}}
+button,a,.hc{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#strip,.tc .tn,#panelBtn .sm{display:none}
+#panelBtn .lg{display:inline}
+
+/* ---------------- Phones (portrait and landscape) ----------------
+   The table becomes a column: players strip, status, trick, then your hand.
+   Nothing is positioned around an oval, so nothing can fall off a small screen. */
+body.lay-phone{overscroll-behavior:none}
+body.lay-phone header{height:calc(48px + env(safe-area-inset-top));padding:max(4px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));gap:2px 8px;flex-wrap:nowrap}
+body.lay-phone .logo{font-size:20px;gap:6px;flex:none}body.lay-phone .logo img{width:26px;height:26px}
+body.lay-phone nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:auto}body.lay-phone nav::-webkit-scrollbar{display:none}
+body.lay-phone nav a{padding:0 12px;min-height:40px;display:flex;align-items:center;font-size:14px;flex:none}
+body.lay-phone #play.on{display:block;min-height:0}
+body.lay-phone #stage{height:calc(100dvh - 48px - env(safe-area-inset-top));min-height:300px;display:flex;flex-direction:column;padding:0 max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px,env(safe-area-inset-left))}
+body.lay-phone #banner{position:static;order:0;flex:none;min-height:48px;padding:4px 96px 4px 8px;gap:4px;flex-wrap:nowrap;overflow:hidden}
+body.lay-phone .pill{font-size:12px;padding:3px 9px;white-space:nowrap;box-shadow:none}
+body.lay-phone #rulePill{display:none}
+body.lay-phone #roundPill{overflow:hidden;text-overflow:ellipsis}
+body.lay-phone #panelBtn{display:block;position:absolute;right:max(8px,env(safe-area-inset-right));top:4px;z-index:5;min-height:40px;padding:0 12px;font-size:13px;font-weight:600}
+body.lay-phone #panelBtn .lg{display:none}body.lay-phone #panelBtn .sm{display:inline}
+body.lay-phone #hint,body.lay-phone #opps,body.lay-phone #meSeat{display:none}
+body.lay-phone #felt{position:relative;inset:auto;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"strip" "mid" "bottom"}
+body.lay-phone #felt::before{top:50%;width:120%}
+body.lay-phone #strip{grid-area:strip;display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:6px;padding:4px 8px}
+.chipS{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:12px;background:#1d1514e6;border:2px solid #ffffff14;min-height:44px;color:#f3ece6}
+button.chipS{cursor:pointer}button.chipS:focus-visible{outline:3px solid var(--acc)}
+.chipS.on{border-color:var(--amber);box-shadow:0 0 0 2px #ffb21a40,0 0 18px #ff6a1a55}
+.chipS.me{background:#2a1a17e6}
+.chipS .av{position:relative;flex:none}.chipS canvas{width:28px;height:28px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--pc)}
+.chipS .dealer{width:16px;height:16px;font-size:9px;line-height:16px;right:-5px;bottom:-5px}
+.chipS .who{line-height:1.15;font-size:11px;overflow:hidden}
+.chipS .who b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chipS .who>span{white-space:nowrap}
+.chipS .sc{font-size:15px;margin-right:2px}
+.chipS .bid{font-size:11px}
+.chipS{padding-right:30px}.chipS .cnt{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:20px;height:26px;padding:0 3px;border-radius:4px;border:1.5px solid #ffffff55;background:repeating-linear-gradient(45deg,#ff3b2f55 0 3px,#d4231755 3px 6px);font-size:11px;font-weight:800;display:grid;place-items:center;color:#fff}.chipS.me{padding-right:8px}
+body.lay-phone #trumpBox{grid-area:mid;position:relative;left:auto;top:auto;align-self:start;justify-self:start;margin:4px 0 0 8px;padding:6px;gap:4px}
+body.lay-phone #trumpBox .pc{--w:40px}body.lay-phone #trumpBox .chip{font-size:11px;padding:2px 8px 2px 4px}
+body.lay-phone .lbl2{font-size:9px}
+body.lay-phone #center{grid-area:mid;position:relative;left:auto;top:auto;transform:none;width:auto;aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px 8px 4px 70px;min-height:0}
+body.lay-phone #trick{position:static;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px}
+body.lay-phone .tc{position:static;transform:rotate(var(--r));display:grid;justify-items:center;gap:2px;animation:slam2 .28s cubic-bezier(.2,1.4,.4,1)}
+body.lay-phone .tc .pc{--w:50px}
+body.lay-phone .tc .tn{display:block;font-size:11px;font-weight:600;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3ece6;border-bottom:2px solid var(--pc)}
+@keyframes slam2{from{transform:rotate(var(--r)) scale(1.4);opacity:0}to{transform:rotate(var(--r)) scale(1);opacity:1}}
+body.lay-phone #trickNote{position:static;transform:none;white-space:normal;max-width:none;font-size:13px}
+body.lay-phone #roundBanner{top:30%;width:max-content;max-width:90%}
+body.lay-phone #bottom{grid-area:bottom;position:relative;padding:0 10px 8px;gap:6px}
+body.lay-phone #bidBar{padding:6px 8px;gap:6px;width:100%;max-width:560px}
+body.lay-phone #bidBar span{font-size:14px}
+body.lay-phone .bids{gap:5px}
+body.lay-phone .bids button{width:44px;min-height:44px;font-size:20px}
+body.lay-phone #hand{display:grid;grid-template-columns:repeat(var(--per,5),var(--cw,60px));gap:6px;justify-content:center;padding:4px 0 0;min-height:0}
+body.lay-phone .hc{margin:0;transform:none;--lift:0px;--rot:0deg}
+body.lay-phone .hc .pc{--w:var(--cw,60px)}
+body.lay-phone .hc.ok .pc{box-shadow:0 0 0 2px var(--amber),0 6px 12px #000a}
+body.lay-phone .hc:active .pc{transform:translateY(-6px)}
+body.lay-phone .hc .ix{font-size:calc(var(--w) * .28)}
+body.lay-phone #hand .note{grid-column:1/-1}
+body.lay-phone aside{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);z-index:8;transform:translateX(105%);transition:transform .25s;max-height:none;box-shadow:-10px 0 30px #0006;border:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) 12px;overscroll-behavior:contain}
+body.lay-phone.panel aside{transform:none}
+body.lay-phone #panelClose{display:block;align-self:flex-end;min-height:44px}
+body.lay-phone .lbl{flex-wrap:wrap}
+body.lay-phone .lbl .row button{min-height:40px}
+body.lay-phone .feed{height:min(200px,30dvh)}
+body.lay-phone #toast{bottom:max(16px,env(safe-area-inset-bottom))}
+body.lay-phone .modal{padding:10px;align-items:end}
+body.lay-phone .box{padding:16px;max-height:88dvh;border-radius:16px}
+body.lay-phone .box .row button{flex:1 1 auto}
+body.lay-phone .acts>div .pc{flex:none}
+
+/* Phone held sideways: very little height, so the header and status line shrink
+   and the trump card moves beside the trick. */
+body.lay-phone:not(.portrait) header{height:40px;padding-top:2px;padding-bottom:2px}
+body.lay-phone:not(.portrait) .logo{font-size:17px}body.lay-phone:not(.portrait) .logo img{width:22px;height:22px}
+body.lay-phone:not(.portrait) nav a{min-height:36px}
+body.lay-phone:not(.portrait) #stage{height:calc(100dvh - 40px);min-height:260px}
+body.lay-phone:not(.portrait) #banner{min-height:46px;padding-top:2px;padding-bottom:2px}body.lay-phone:not(.portrait) #panelBtn{top:3px}
+body.lay-phone:not(.portrait) #strip{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;padding:2px 8px}
+body.lay-phone:not(.portrait) .chipS{min-height:40px;padding:2px 8px 2px 3px}
+body.lay-phone:not(.portrait) .chipS canvas{width:24px;height:24px}
+body.lay-phone:not(.portrait) #trumpBox{grid-template-columns:auto auto;align-items:center;margin-top:2px;padding:4px 6px}
+body.lay-phone:not(.portrait) #trumpBox .lbl2{grid-column:1/-1}
+body.lay-phone:not(.portrait) #trumpBox .pc{--w:30px}
+body.lay-phone:not(.portrait) #center{flex-direction:row;gap:12px;padding-left:110px}
+body.lay-phone:not(.portrait) .tc .pc{--w:42px}
+body.lay-phone:not(.portrait) #trickNote{max-width:180px;text-align:left}
+body.lay-phone:not(.portrait) #bottom{padding-bottom:4px}
+body.lay-phone:not(.portrait) #bidBar{grid-template-columns:auto 1fr;align-items:center;max-width:none;padding:4px 8px}
+body.lay-phone:not(.portrait) #bidBar span{font-size:13px;max-width:110px;line-height:1.2}
+body.lay-phone:not(.portrait) .bids button{width:40px;min-height:40px}
+body.lay-phone:not(.portrait) #hand{padding-top:0}
+body.lay-phone:not(.portrait) .hc .pc{height:calc(var(--w) * 1.3)}
+.chipS .dealer{right:auto;left:-5px}
+/* Tablets held upright get the phone layout with bigger pieces. */
+@media (min-width:600px) and (min-height:700px){
+  body.lay-phone .tc .pc{--w:84px}body.lay-phone .tc .tn{font-size:13px;max-width:100px}
+  body.lay-phone #trumpBox .pc{--w:60px}body.lay-phone #center{padding-left:100px}
+  body.lay-phone .chipS{min-height:56px}body.lay-phone .chipS canvas{width:40px;height:40px}
+  body.lay-phone .chipS .who{font-size:13px}body.lay-phone .chipS .who b{font-size:15px}body.lay-phone .chipS .sc{font-size:19px}
+  body.lay-phone #trickNote{font-size:15px}
+}
