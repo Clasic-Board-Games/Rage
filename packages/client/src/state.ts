@@ -42,6 +42,6 @@ export function setSetting<K extends 'shared' | 'game'>(scope: K, key: keyof Set
 /** Seat colors: you get your chosen color, everyone else gets the rest of the palette in order. */
 export function seatColors(n: number, you: number | null): string[] {
   const mine = app.settings.game.seatColor;
-  const rest = PCOL.filter(c => c !== mine);
+  const rest = you === null ? PCOL : PCOL.filter(c => c !== mine);
   return Array.from({ length: n }, (_, i) => (i === you ? mine : rest[(you === null || i < you ? i : i - 1) % rest.length]));
 }

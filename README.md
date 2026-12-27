@@ -3,7 +3,7 @@
 ![Tantrum](docs/brand/logo-horizontal.png)
 
 A loud bid-your-tricks card game for family nights, online. Say how many tricks you'll take, then try to take
-exactly that many while everyone else wrecks your plans with action cards. 2 to 6 players, with AI bots at four
+exactly that many while everyone else wrecks your plans with action cards. 2 to 8 players, with AI bots at four
 levels to fill empty seats, and a practice mode that runs right in the browser.
 
 Everything here is original: the name, the six suits (Ember, Tide, Moss, Volt, Dusk, Frost), the five action cards
@@ -119,7 +119,7 @@ docker build -f deploy/Dockerfile --build-arg VITE_BASE=/play/tantrum/ -t tantru
 
 ## Game decisions this build follows
 
-* 2 to 6 players. Bots fill empty seats at Easy, Normal, Hard, Expert or mixed levels. Hard and Expert bots bid by
+* 2 to 8 players. Bots fill empty seats at Easy, Normal, Hard, Expert or mixed levels. Hard and Expert bots bid by
   playing the round out in their heads (6 and 24 times); Expert also counts the cards already played.
 * Bidding goes around the table in order, starting left of the dealer, and every bid is public.
 * Host-only table settings: cards in the first round (3 to 10), exact-bid bonus, miss penalty, action cards on or off,

@@ -154,6 +154,15 @@ function seatAngle(v: GameView, i: number) {
   return (Math.PI / 2) + (((i - me + n) % n) * 2 * Math.PI) / n;
 }
 
+/** Six players or more: opponents sit along the sides and the top, clear of your hand at the bottom. */
+const crowded = (v: GameView) => v.seats.length > 5;
+function seatSpot(v: GameView, i: number): [number, number] {
+  const n = v.seats.length;
+  if (!crowded(v)) { const a = seatAngle(v, i); return [50 + Math.cos(a) * 41, 46 + Math.sin(a) * 40]; }
+  const spots: [number, number][] = [[50, 84], [12.5, 55], [12.5, 35], ...[[50], [36, 64], [27, 52, 77]][n - 6].map((x): [number, number] => [x, 8]), [87.5, 35], [87.5, 55]];
+  return spots[(i - (v.you ?? 0) + n) % n];
+}
+
 function seatBox(v: GameView, i: number, cols: string[]) {
   const p = v.seats[i], si = T!.seats[i];
   const active = v.actor === i && T!.status === 'playing';
@@ -180,17 +189,20 @@ function chip(v: GameView, i: number, cols: string[]) {
 
 function renderFelt(v: GameView) {
   const cols = colors(), n = v.seats.length, me = v.you;
+  $('#felt').classList.toggle('ring', crowded(v));
+  $('#felt').classList.toggle('crowd', n > 6);
+  $('#felt').classList.toggle('five', n > 4);
   // Opponents around the table
   $('#opps').innerHTML = v.seats.map((_, i) => {
     if (i === me) return '';
-    const a = seatAngle(v, i);
-    return `<div class="spot" style="left:${50 + Math.cos(a) * 41}%;top:${46 + Math.sin(a) * 40}%">${seatBox(v, i, cols)}</div>`;
+    const [x, y] = seatSpot(v, i);
+    return `<div class="spot" style="left:${x}%;top:${y}%">${seatBox(v, i, cols)}</div>`;
   }).join('');
   $('#meSeat').innerHTML = me === null ? '' : seatBox(v, me, cols);
   // Phones: every player in one strip along the top, you first, then in play order
   const order = Array.from({ length: n }, (_, k) => ((me ?? 0) + k) % n);
   $('#strip').innerHTML = order.map(i => chip(v, i, cols)).join('');
-  $('#strip').style.setProperty('--cols', String(n === 4 || n === 2 ? 2 : 3));
+  $('#strip').style.setProperty('--cols', String(n === 4 || n === 2 ? 2 : n > 6 ? 4 : 3));
   $$<HTMLCanvasElement>('canvas[data-av]').forEach(c => {
     const i = +c.dataset.av!, x = c.getContext('2d')!;
     x.clearRect(0, 0, 88, 88);
@@ -210,7 +222,7 @@ function renderFelt(v: GameView) {
   }
   $('#trick').innerHTML = plays.map(p => {
     const a = seatAngle(v, p.seat);
-    return `<div class="tc ${p.seat === winner ? 'win' : ''}" style="left:${50 + Math.cos(a) * 21}%;top:${50 + Math.sin(a) * 24}%;--r:${(a * 57.3 - 90) % 360 / 12}deg;--pc:${cols[p.seat]}">${cardHTML(p.card, { as: p.as })}<span class="tn">${esc(p.seat === me ? 'You' : v.seats[p.seat].name)}</span></div>`;
+    return `<div class="tc ${p.seat === winner ? 'win' : ''}" style="left:${50 + Math.cos(a) * (crowded(v) ? 34 : 21)}%;top:${50 + Math.sin(a) * (crowded(v) ? 37 : 24)}%;--r:${(a * 57.3 - 90) % 360 / 12}deg;--pc:${cols[p.seat]}">${cardHTML(p.card, { as: p.as })}<span class="tn">${esc(p.seat === me ? 'You' : v.seats[p.seat].name)}</span></div>`;
   }).join('');
   const lead = v.led !== null && !done ? `${SUITS[v.led].name} led` : '';
   $('#trickNote').innerHTML = done && winner !== null
@@ -314,7 +326,7 @@ async function showResult() {
   const order = [...result.seats].sort((a: any, b: any) => a.place - b.place);
   const mine = order.find((s: any) => s.seat === T!.you);
   const delta = (s: any) => { const r = ratings?.ratings?.find((x: any) => x.playerId === s.playerId); return r ? r.after - r.before : null; };
-  const title = T.spectator ? `${esc(order[0].displayName)} wins ${esc(result.tableName)}` : mine?.place === 1 ? 'You win!' : `You finished ${['', '1st', '2nd', '3rd', '4th', '5th', '6th'][mine?.place ?? 0] ?? ''}`;
+  const title = T.spectator ? `${esc(order[0].displayName)} wins ${esc(result.tableName)}` : mine?.place === 1 ? 'You win!' : `You finished ${['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][mine?.place ?? 0] ?? ''}`;
   const host = T.seats[T.you ?? -1]?.host;
   const note = T.practice ? 'Practice game: nothing is recorded.' : T.spectator ? 'You watched as a spectator, so your record does not change.' : result.ranked ? (ratings ? 'Ratings updated by your launcher.' : 'Sending the result to your launcher…') : 'Casual game: wins and losses count, ratings do not change.';
   const r = await ask(title, `<p>${esc(result.endReason)}.</p><table>${order.map((s: any) => { const d = delta(s); return `<tr class="${s.seat === T!.you ? 'me' : ''}"><td>${s.place}. ${esc(s.displayName)}${s.bot ? ' <span class="note">bot</span>' : ''}</td><td class="num">${s.finalScore ?? s.finalCash} pts</td>${result.ranked ? `<td class="num ${d === null ? '' : d >= 0 ? 'pos' : 'neg'}">${d === null ? '' : (d >= 0 ? '+' : '') + d}</td>` : ''}</tr>`; }).join('')}</table><p>${note}</p>
