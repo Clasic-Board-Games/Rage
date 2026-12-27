@@ -104,6 +104,22 @@ describe('table room', () => {
     await Promise.all([a.leave(), b.leave(), spec.leave()]);
   }, 60000);
 
+  it('seats eight people at one table and turns the ninth away', async () => {
+    const names = ['Una', 'Dov', 'Tri', 'Cat', 'Pim', 'Sol', 'Sev', 'Oct'];
+    const host = await client(names[0]).create('table', { quickLadder: 'quick', settings: { players: 8 } });
+    const rooms = [host];
+    for (const n of names.slice(1)) rooms.push(await client(n).joinById(host.roomId));
+    for (const r of rooms) for (const t of ['chat', 'chatHistory', 'ratings', 'error']) r.onMessage(t, () => {});
+    await expect(client('Nina').joinById(host.roomId)).rejects.toBeTruthy();
+    const results = rooms.map(r => new Promise<any>(res => r.onMessage('result', res)));
+    rooms.forEach(autoplay);
+    host.send('start');
+    const [result] = await Promise.all(results);
+    expect(result.seats).toHaveLength(8);
+    expect(result.seats.every((s: any) => !s.bot)).toBe(true);
+    await Promise.all(rooms.map(r => r.leave()));
+  }, 60000);
+
   it('voice tokens are refused to non-seated players', async () => {
     const res = await fetch(`http://127.0.0.1:${port}/api/voice-token`, { method: 'POST', headers: { authorization: 'Bearer dev:Zed', 'content-type': 'application/json' }, body: JSON.stringify({ room: 'table:nope' }) });
     expect([403, 503]).toContain(res.status);

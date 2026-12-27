@@ -27,13 +27,13 @@ describe('deck and setup', () => {
   });
 
   it('deals the right hand sizes, no card twice, and turns up a number card for trump', () => {
-    const s = createGame({ rules: BASE_RULES, ladder: 'classic', players: players(6), seed: 42 });
+    const s = createGame({ rules: BASE_RULES, ladder: 'classic', players: players(8), seed: 42 });
     expect(s.handSize).toBe(10);
     const all = [...s.players.flatMap(p => p.hand), ...s.deck, s.trumpCard!];
     expect(new Set(all).size).toBe(all.length);
     expect(s.trumpCard! < NUMBER_CARDS).toBe(true);
     expect(s.trump).toBe(cardInfo(s.trumpCard!).type === 'number' ? (cardInfo(s.trumpCard!) as any).suit : null);
-    expect(s.cur).toBe((s.dealer + 1) % 6);
+    expect(s.cur).toBe((s.dealer + 1) % 8);
   });
 });
 
@@ -129,7 +129,7 @@ describe('play rules', () => {
 });
 
 describe('full games', () => {
-  for (const n of [2, 3, 4, 5, 6]) {
+  for (const n of [2, 3, 4, 5, 6, 7, 8]) {
     it(`plays to the end with ${n} players at mixed bot levels`, () => {
       for (let seed = 1; seed <= 6; seed++) {
         const levels = Array.from({ length: n }, (_, i) => ((seed + i) % 4) as BotLevel);
@@ -181,7 +181,7 @@ describe('settings', () => {
   it('cleans up untrusted table settings', () => {
     const t = sanitizeTable({ maxHand: 99, players: 12, exactBonus: 7, name: ' x '.repeat(40) });
     expect(t.maxHand).toBe(10);
-    expect(t.players).toBe(6);
+    expect(t.players).toBe(8);
     expect(t.exactBonus).toBe(BASE_RULES.exactBonus);
     expect(t.name.length).toBeLessThanOrEqual(40);
     expect(rulesSummary(t).length).toBeGreaterThan(3);

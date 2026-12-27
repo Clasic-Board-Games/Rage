@@ -63,7 +63,7 @@ export const BOT_LEVELS = ['Easy', 'Normal', 'Hard', 'Expert'] as const;
 export type BotLevel = 0 | 1 | 2 | 3;
 
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 6;
+export const MAX_PLAYERS = 8;
 
 /* ------------------------------------------------------------------ cards */
 

@@ -14,7 +14,7 @@ function buildForm() {
   $('#form').innerHTML = `
   <div class="card"><h3>Table</h3>
     <label class="field"><span>Table name</span><input data-s="name" maxlength="40"></label>
-    ${SEL('players', 'Players', [2, 3, 4, 5, 6].map(n => [n, n + ' players']))}
+    ${SEL('players', 'Players', [2, 3, 4, 5, 6, 7, 8].map(n => [n, n + ' players']))}
     <label class="field"><span>Bots fill empty seats at</span><select data-s="diff"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option><option value="3">Expert</option><option value="mix">Mixed levels</option></select></label>
     ${SEL('timer', 'Move timer', [[0, 'Off'], [30, '30 seconds'], [45, '45 seconds'], [60, '60 seconds'], [90, '90 seconds'], [120, '2 minutes']])}
     <label class="chk"><input type="checkbox" data-c="ranked"> Ranked game <span class="note" id="rankNote"></span></label>
